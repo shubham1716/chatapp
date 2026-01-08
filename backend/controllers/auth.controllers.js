@@ -22,7 +22,16 @@ export const signUp = async (req, res) =>{
         const user = await User.create({
             userName,email,password:hashedPassword
         })
-} catch(error){
 
+        const token=await genToken(user._id);
+        res.cookie("token",token,{
+            httpOnly:true,
+            sameSite:"none",
+            maxAge:7*24*60*60*1000,
+            secure:false,
+        })
+        return res.status(201).json(user)
+} catch(error){
+return res.status(500).json({message:`singup failed: ${error}`})
 }
 }
